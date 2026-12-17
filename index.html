@@ -245,7 +245,7 @@ function route(){
   else if(S.view==='settings') viewSettings(main);
 }
 
-function top(title, sub, right){
+function hdr(title, sub, right){
   return '<div class="top"><div><h1>'+title+'</h1><p>'+sub+'</p></div><div class="spacer"></div>'+(right||'')+'</div>';
 }
 function kpi(lbl,val,sub,icon){
@@ -270,7 +270,7 @@ function viewDashboard(main){
     }).join('');
 
     main.innerHTML = ''
-    + top('Visão geral','Tudo que importa agora, em uma tela.', '<span class="pill lime"><span class="dot"></span> API operacional</span>')
+    + hdr('Visão geral','Tudo que importa agora, em uma tela.', '<span class="pill lime"><span class="dot"></span> API operacional</span>')
     + '<div class="grid g4">'
     +   kpi('Jogos ao vivo', fmtNum(g.live), fmtNum(g.upcoming)+' próximos · '+fmtNum(g.total)+' no total', 'M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zM13 9h8V3h-8v6z')
     +   kpi('Receita 30 dias', fmtBRL(rev.paid_30d), fmtNum(rev.paid_count)+' pagamentos confirmados', 'M2 7h20v10H2zM2 11h20')
@@ -331,7 +331,7 @@ function gameTable(rows){
 /* ------------------------------------------------------------------ games -- */
 function viewGames(main){
   var f = S.gamesFilter || (S.gamesFilter = { status:'live', sport:'', q:'' });
-  main.innerHTML = top('Jogos','Catálogo completo da API, ao vivo e futuro.',
+  main.innerHTML = hdr('Jogos','Catálogo completo da API, ao vivo e futuro.',
       '<span class="pill lime" id="g-count">—</span>')
    + '<div class="card" style="margin-bottom:16px"><div class="chips" id="g-chips">'
    +  ['live|Ao vivo','scheduled|Próximos','finished|Encerrados|','all|Todos'].map(function(x){
@@ -370,7 +370,7 @@ function viewPlans(main){
         + '<div class="fld"><label>Benefícios (um por linha)</label><textarea data-pfeat="'+p.id+'" rows="4">'+esc(feats)+'</textarea></div>'
         + '<button class="btn primary" data-save="'+p.id+'" style="width:100%;justify-content:center">Salvar plano</button></div>';
     }).join('');
-    main.innerHTML = top('Planos','Defina preço, créditos e benefícios de cada ciclo.',
+    main.innerHTML = hdr('Planos','Defina preço, créditos e benefícios de cada ciclo.',
         '<button class="btn primary" id="p-new">+ Novo plano</button>')
       + '<div class="grid g3">'+cards+'</div>'
       + '<div class="card" style="margin-top:18px"><strong>Cobrança</strong>'
@@ -425,7 +425,7 @@ function viewCustomers(main){
         + '<td>'+esc(c.plan_name||'—')+'<div style="color:var(--mut);font-size:12px">'+(c.sub_ends_at?('até '+dt(c.sub_ends_at)):'')+'</div></td>'
         + '<td><button class="btn sm" data-credit="'+c.id+'" data-cname="'+esc(c.name)+'">créditos</button></td></tr>';
     }).join('');
-    main.innerHTML = top('Clientes','Base, plano atual e saldo de créditos.',
+    main.innerHTML = hdr('Clientes','Base, plano atual e saldo de créditos.',
         '<button class="btn primary" id="c-new">+ Novo cliente</button>')
       + '<div class="card" style="padding:6px 6px 2px"><table><thead><tr><th>Cliente</th><th>Telefone</th><th>Status</th><th>Créditos</th><th>Plano</th><th></th></tr></thead><tbody>'
       + (rows||'<tr><td colspan="6" class="empty">nenhum cliente</td></tr>') + '</tbody></table></div>';
@@ -474,7 +474,7 @@ function viewPayments(main){
     var custOpts = res[1].data.map(function(c){ return '<option value="'+c.id+'">'+esc(c.name)+' · '+esc(c.email)+'</option>'; }).join('');
     var planOpts = res[2].data.filter(function(p){ return p.is_active; }).map(function(p){ return '<option value="'+p.id+'">'+esc(p.name)+' · '+fmtBRL(p.price_cents)+'</option>'; }).join('');
 
-    main.innerHTML = top('Pagamentos','Cobranças Nexallpay, Pix e confirmação manual.',
+    main.innerHTML = hdr('Pagamentos','Cobranças Nexallpay, Pix e confirmação manual.',
         '<button class="btn primary" id="pay-new">+ Nova cobrança</button>')
       + '<div class="card" style="padding:6px 6px 2px"><table><thead><tr><th>Cliente</th><th>Plano</th><th>Valor</th><th>Método</th><th>Status</th><th>Criado</th><th></th></tr></thead><tbody>'
       + (rows||'<tr><td colspan="7" class="empty">nenhuma cobrança</td></tr>')+'</tbody></table></div>';
@@ -533,7 +533,7 @@ function viewGgr(main){
         + '<td class="mono '+(b.status==='lost'?'up':'')+'">'+fmtBRL(b.status==='won'?-(b.payout_cents-b.stake_cents):(b.status==='lost'?b.stake_cents:0))+'</td>'
         + '<td><span class="tag '+st[0]+'">'+st[1]+'</span></td><td class="mono">'+dt(b.settled_at||b.opened_at)+'</td></tr>';
     }).join('');
-    main.innerHTML = top('GGR & Apostas','Stake, payout e margem da operação.',
+    main.innerHTML = hdr('GGR & Apostas','Stake, payout e margem da operação.',
         '<span class="pill lime">margem '+((gg.month_stake? (gg.month/gg.month_stake*100):0)).toFixed(1)+'%</span>')
       + '<div class="grid g4">'
       +  kpi('GGR hoje', fmtBRL(gg.day), 'stake '+fmtBRL(gg.day_stake), 'M4 19V5m0 14h16M8 15l3-4 3 2 4-6')
@@ -554,7 +554,7 @@ function viewSettings(main){
   api('settings').then(function(r){
     var s = r.data || {};
     var brand = s.brand||{}, nex = s.nexallpay||{}, bil = s.billing||{};
-    main.innerHTML = top('Configurações','Marca, Pix e integração Nexallpay.','')
+    main.innerHTML = hdr('Configurações','Marca, Pix e integração Nexallpay.','')
       + '<div class="grid g2">'
       + '<div class="card"><strong>Marca</strong>'
       +   '<div class="fld" style="margin-top:12px"><label>Nome</label><input id="st-name" value="'+esc(brand.name||'')+'"></div>'
