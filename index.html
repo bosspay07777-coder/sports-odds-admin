@@ -132,7 +132,7 @@ tbody tr:hover{background:rgba(255,255,255,.025)}
 <div id="modal"></div>
 <script>
 var API_BASE = (location.hostname.indexOf('supabase.co') >= 0)
-  ? location.pathname.replace(//$/, '')
+  ? location.pathname.slice(0, location.pathname.lastIndexOf('/'))
   : 'https://crjbizfiljrdnweldvgm.supabase.co/functions/v1/admin';
 var S = { token: localStorage.getItem('soa_token') || '', user: null, view: 'dashboard', cache: {} };
 
